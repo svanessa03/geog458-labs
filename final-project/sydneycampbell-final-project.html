@@ -10,33 +10,47 @@
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; display: grid; grid-template-columns: minmax(320px, 34%) 1fr;
-      font: 15px/1.6 Arial, sans-serif; background: #e9eef2; color: #edf4fa; }
-    #sidebar { height: 100vh; overflow-y: auto; padding: 24px; background: #26313d; }
-    h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.2; }
-    h2 { margin: 24px 0 8px; font-size: 24px; }
-    p { margin: 10px 0; }
-    .muted, #status, #search-status, #chart-note { color: #c5d0dc; font-size: 13px; }
-    #state-count { color: #ffb547; font-size: 38px; line-height: 1.2; }
-    #state-filter { position: relative; margin-top: 20px; }
+      font: 15px/1.6 Arial, sans-serif; background: white; color: #172b3a; }
+    #sidebar { height: 100vh; overflow-y: auto; padding: 24px; background: white; border-right: 1px solid #dce3e8;}
+    h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.5; }
+    h2 { margin: 24px 0 8px; font-size: 24px;color: black;}
+    p { margin: 10px 0; color: black;}
+    .muted, #status, #search-status { color: #64748b; font-size: 13px; }
+    #state-count { color: #a95045; font-size: 38px; line-height: 1.2; font-weight: 700; line-height: 1.5; }
+    #state-search { background: #ffffff; color: #172b3a; border: 1px solid #dce3e8; border-radius: 8px;
+    }
+    #state-filter { position: relative; margin-top: 20px; color: black; }
     label { display: block; margin-bottom: 6px; }
-    input { width: 100%; padding: 10px; font: inherit; border: 1px solid #91a7ba;
-      border-radius: 5px; background: #33485b; color: white; }
-    input::placeholder { color: #c5d0dc; }
+    input { width: 100%; padding: 10px; font: inherit; border: 1px solid #cfd5da;
+      border-radius: 5px; background: #cfd5da; color: white; }
+    input::placeholder { color: black; }
     #state-options { position: absolute; top: 76px; left: 0; right: 0; z-index: 5;
       max-height: 220px; overflow-y: auto; padding: 5px; background: #33485b;
-      border: 1px solid #91a7ba; border-radius: 5px; box-shadow: 0 8px 20px #0004; }
+      border: 1px solid #dce3e8; border-radius: 5px; box-shadow: 0 8px 20px #000000; color: white; font-size: 14px;}
     #state-options button { display: block; width: 100%; padding: 8px; border: 0;
       color: white; background: transparent; text-align: left; font: inherit; cursor: pointer; }
-    #state-options button:hover, #state-options button:focus-visible { background: #526d84; }
-    :focus-visible { outline: 2px solid #ffb547; outline-offset: 2px; }
+    #state-options button:hover, #state-options button:focus-visible { background: #7e7f80; }
+    :focus-visible { outline: 2px solid black; outline-offset: 2px; }
+    #poverty-chart, #state-chart, #income-chart { background: white; border: 1px solid #dce3e8; border-radius: 5px; padding: 10px; width: 100%; margin-bottom: 20px; }
+    #poverty-chart svg { width: 100%; height: auto; display: block; }
+    #poverty-chart text { fill: black; font-size: 11px; }
+    #poverty-chart .domain, #poverty-chart .tick line { stroke: #8595a5; }
     #state-chart svg { width: 100%; height: auto; display: block; }
-    #state-chart text { fill: #dce4ed; font-size: 11px; }
+    #state-chart text { fill: black; font-size: 11px; }
     #state-chart .domain, #state-chart .tick line { stroke: #8595a5; }
-    #map-panel { position: relative; min-width: 0; height: 100vh; color: #26313d; }
+    #income-chart svg { width: 100%; height: auto; display: block; }
+    #income-chart text { fill: black; font-size: 11px; }
+    #income-chart .domain, #income-chart .tick line { stroke: #8595a5; }
+    #map-panel { position: relative; min-width: 0; height: 100vh; color: black; }
     #map { position: absolute; inset: 0; }
-    #legend { position: absolute; right: 12px; bottom: 40px; padding: 12px 14px;
-      border-radius: 5px; background: #fffffff2; font-size: 12px; }
-    #legend h2 { margin: 0 0 6px; font-size: 13px; }
+    #legend { position: absolute; right: 16px; bottom: 30px; padding: 12px; width: 220px;
+      border-radius: 8px; background: white; font-size: 12px; color: black; box-shadow: 0 4px 12px #0002;}
+    #del_legend { position: static; right: 595px; bottom: 0px; padding: 8px 0 14px;
+      border-radius: 5px; background:transparent; font-size: 12px; color: black; }
+    #del_legend h2 { margin: 0 0 6px; font-size: 13px; }
+    #debt_legend { position: static; right: 595px; bottom: 0px; padding: 8px 0 14px;
+      border-radius: 5px; background:transparent; font-size: 12px; color: black; }
+    #debt_legend h2 { margin: 0 0 6px; font-size: 13px; }
     .legend-row { display: flex; align-items: center; gap: 8px; }
     .swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid #0002; }
     @media (max-width: 720px) {
@@ -46,30 +60,42 @@
 </head>
 <body>
   <aside id="sidebar">
-    <h1>Credit Card Delinquency in the United States</h1>
-    <p>Credit Card Delinquency in the United States</p>
+    <h1 style="text-align: center;">Credit Card Debt & Delinquency in the United States</h1>
+    <p style="text-align: center;">Credit Card Delinquency in the United States</p>
+    <p style="text-align: center;">By Sydney Campbell | Geography 458</p>
+    <p style="font-size: 12px;">This dashboard and map uses State Level Household Debt Statistics from the Federal Reserve Bank of New York and State Level Poverty and Median Household Income Statistics from the American Community Survey Data (United States Census Bureau). It also utilizes the 20m States Cartographic Boundary Files Shapefile from the United States Census Bureau. </p>
     <p class="muted">Hover to preview. Click a state to pin it. Click empty map space or outside the map to unpin it.</p>
     <div id="state-filter">
       <label for="state-search">Find a state</label>
-      <input id="state-search" type="search" placeholder="Search added in Step 3" autocomplete="off"
+      <input id="state-search" type="search" placeholder="Search states..." autocomplete="off"
         aria-controls="state-options" aria-expanded="false" aria-describedby="search-status" disabled>
       <div id="state-options" role="group" aria-label="State search results" hidden></div>
-      <p id="search-status" role="status">The search filter will be connected in Step 3.</p>
+      <p id="search-status" role="status">Loading search results…</p>
     </div>
     <div aria-live="polite">
       <h2 id="placename">United States</h2>
-      <p class="muted">Credit Card Delinquency · <span id="selection-mode">All states</span></p>
+      <p class="muted">Credit Card Delinquency 2025 · <span id="selection-mode">All states Average</span></p>
       <p id="state-count">Loading…</p>
     </div>
-    <h2 style="font-size:17px">Credit Card Delinquency Trend</h2>
+    <h2 style="font-size:17px;">Percentage of Credit Card Delinquency (90+ Days Past Due)</h2>
+    <p id="chart-note" class="muted"></p>
     <div id="state-chart"></div>
-    <p id="chart-note">The linked D3 graph will be connected in Step 4.</p>
     <p id="status" role="status">Loading map and joined-data.geojson…</p>
-    <p class="muted">Map colors show credit card delinquency rates in Q4 2025. The data are historical; this dashboard is not a live monitoring feed.</p>
+    <h2 style="font-size:17px;">Credit Card Delinquency vs Poverty Rate by State (2025)</h2>
+    <p id="scatterplot-note" class="muted"></p>
+    <div id="poverty-chart"></div>
+    <h2 style="font-size:17px;">Credit Card Balance per Capita vs Median Household Income (2025)</h2>
+    <p id="income-note"class="muted"></p>
+    <div id="income-chart"></div>
   </aside>
   <main id="map-panel" aria-label="United States Credit Card Delinquency map">
     <div id="map"></div>
-    <div id="legend"><h2>Credit Card Delinquency in 2025</h2></div>
+    <div id="legend">
+      <label><input id="show-del" type="checkbox" checked><h3>Credit Card Delinquency</h3></label>
+      <div id="del_legend"><h2>Delinquency (90+ Days Past Due) Rates (2025)</h2></div>
+      <label><input id="show-debt" type="checkbox" checked><h3>Credit Card Debt</h3></label>
+      <div id="debt_legend"><h2>Credit Card Debt Balance per Capita (2025)</h2></div>
+    </div>
   </main>
   <script>
     mapboxgl.accessToken = 'pk.eyJ1Ijoic2NhbXBiMiIsImEiOiJjbXY5dGJ1MmYwMDBtMnlva3plaDF1d3V3In0.eBz4Mdtp8Pdi6yDmVY590g';
@@ -87,34 +113,93 @@
       try {
         // 1. Data and the supplied choropleth: already working in the Starter.
         const data = await d3.json('./data/joined-data.geojson');
+        const points = await d3.json('./data/point-layer.geojson');
         const states = data.features;
-        const classes = [
-          {min: 0, color: '#edf8fb', label: 'Under 3%'},
-          {min: 3, color: '#b3cde3', label: '3%-5%'},
-          {min: 5, color: '#8c96c6', label: '5%-10%'},
-          {min: 10, color: '#8856a7', label: '10%-15%'},
-          {min: 15, color: '#810f7c', label: '15% or more'}
+        const del_classes = [
+          {min: 0, color: '#f6e8d5', label: 'Under 3%'},
+          {min: 3, color: '#e5ba9a', label: '3%-5%'},
+          {min: 5, color: '#cc896d', label: '5%-10%'},
+          {min: 10, color: '#a95045', label: '10%-15%'},
+          {min: 15, color: '#732c35', label: '15% or more'}
         ];
-        const fillColor = ['step', ['get', 'CC_DEL'], classes[0].color];
-        classes.slice(1).forEach(group => fillColor.push(group.min, group.color));
+        const fillColor = ['step', ['get', 'CC_DEL_2025'], del_classes[0].color];
+
+        const debt_classes = [
+          {min: 0, color: '#d2fbd4', label: 'Under $2,000'},
+          {min: 2000, color: '#90cbb9', label: '$2,000-$3,000'},
+          {min: 3000, color: '#559c9e', label: '$3,000-$4,000'},
+          {min: 4000, color: '#2f6d7e', label: '$4,000-$5,000'},
+          {min: 5000, color: '#123f5a', label: '$5,000 or more'}
+        ];
+        del_classes.slice(1).forEach(group => fillColor.push(group.min, group.color));
         map.addSource('fin-data', {type: 'geojson', data: data});
+        map.addSource('point-data', {type: 'geojson', data: points});
         map.addLayer({id: 'state-fill', type: 'fill', source: 'fin-data',
-          paint: {'fill-color': fillColor, 'fill-opacity': 0.85}});
+          paint: {'fill-color': fillColor, 'fill-opacity': 0.8}});
         map.addLayer({id: 'state-border', type: 'line', source: 'fin-data',
-          paint: {'line-color': '#4c5265', 'line-width': 0.8}});
+          paint: {'line-color': '#4c5265', 'line-width': 1}});
         map.addLayer({id: 'state-focus', type: 'line', source: 'fin-data',
           filter: ['==', ['get', 'STATEFP'], ""],
           paint: {'line-color': '#ffb547', 'line-width': 3}});
-        const rows = d3.select('#legend').selectAll('.legend-row')
-          .data(classes).join('div').attr('class', 'legend-row');
+
+        map.addLayer({id: 'always-popups', type: 'fill', source: 'fin-data',
+          paint: {'fill-color': '#000000', 'fill-opacity': 0}})
+
+
+        document.getElementById('del_legend').hidden = false;
+        document.getElementById('show-del').addEventListener('change', (event) => {
+        map.setLayoutProperty('state-fill', 'visibility',
+            event.target.checked ? 'visible' : 'none');
+        document.getElementById('del_legend').hidden = !event.target.checked;
+        });
+
+
+        map.addLayer({id: 'state-total', type: 'circle', source: 'point-data',
+          paint: {
+                    'circle-radius': [
+                        'interpolate', ['linear'],
+                        ['to-number', ['get', 'CC_TOTAL_2025'], 0],
+                        2000,  2,
+                        3000,  5,
+                        4000,  7,
+                        5000,  11,
+                        6000, 13
+                    ],
+                    'circle-stroke-width': 1.3,
+                    'circle-color': [
+                        'interpolate', ['linear'],
+                        ['to-number', ['get', 'CC_TOTAL_2025']],
+                        2000,  '#d2fbd4',
+                        3000,  '#90cbb9',
+                        4000,  '#559c9e',
+                        5000,  '#2f6d7e',
+                        6000,  '#123f5a'
+                    ],
+                    'circle-stroke-color': 'white'
+                }});
+        
+        document.getElementById('debt_legend').hidden = false;
+        document.getElementById('show-debt').addEventListener('change', (event) => {
+        map.setLayoutProperty('state-total', 'visibility',
+            event.target.checked ? 'visible' : 'none');
+        document.getElementById('debt_legend').hidden = !event.target.checked;
+        });
+
+        const rows = d3.select('#del_legend').selectAll('.legend-row')
+          .data(del_classes).join('div').attr('class', 'legend-row');
         rows.append('span').attr('class', 'swatch').style('background-color', d => d.color);
         rows.append('span').text(d => d.label);
 
-        // 2. Shared input: a filter result, a temporary preview, or a pinned county.
+        const debtRows = d3.select('#debt_legend').selectAll('.debt-row')
+          .data(debt_classes).join('div').attr('class', 'legend-row');
+        debtRows.append('span').attr('class', 'swatch').style('background-color', d => d.color);
+        debtRows.append('span').text(d => d.label);
+
+        
         let matchingStates = states;
         let hoveredState = null;
         let selectedState = null;
-        // Empty connections keep the Starter runnable before Steps 2 and 4.
+       
         let highlightStates = function(features) {};
         let updateLinkedChart = function(features) {};
 
@@ -125,25 +210,24 @@
           return 'Matching states (' + features.length + ')';
         }
 
-        // One input array is sent to the text, map effect, and linked chart.
+        
+        
         function updateDashboard() {
           const features = selectedState ? [selectedState]
             : hoveredState ? [hoveredState] : matchingStates;
           document.getElementById('placename').textContent = areaLabel(features);
           document.getElementById('state-count').textContent = features.length
-            ? d3.format(',')(d3.mean(features, feature => +feature.properties.CC_DEL)) : '—';
+            ? d3.format(',')(d3.mean(features, feature => +feature.properties.CC_DEL_2025)) + '%' : '—';
           document.getElementById('selection-mode').textContent = selectedState ? 'Pinned state'
-            : hoveredState ? 'Hover preview' : features.length === states.length ? 'All states' : 'Search results';
+            : hoveredState ? 'Hover preview' : features.length === states.length ? 'All States Average' : 'Search results';
           highlightStates(features);
           updateLinkedChart(features);
         }
 
-        // BEGIN STEP 2: HOVER + CLICK
-        // Give the current input states full emphasis; retain the rest as context.
         highlightStates = function(features) {
         const ids = features.map(feature => feature.properties.STATEFP);
         const inFocus = ['in', ['get', 'STATEFP'], ['literal', ids]];
-        map.setPaintProperty('state-fill', 'fill-opacity', ['case', inFocus, 0.85, 0.12]);
+        map.setPaintProperty('state-fill', 'fill-opacity', ['case', inFocus, 0.8, 0.12]);
         map.setPaintProperty('state-border', 'line-opacity', ['case', inFocus, 1, 0.16]);
         map.setFilter('state-focus', features.length === states.length
             ? ['==', ['get', 'STATEFP'], ""] : inFocus);
@@ -154,26 +238,31 @@
             closeOnClick: false
         });
 
-        map.on('mousemove', 'state-fill', function(event) {
+        map.on('mousemove', 'always-popups', function(event) {
         const id = event.features[0].properties.STATEFP;
         const feature = matchingStates.find(state => state.properties.STATEFP === id) || null;
         map.getCanvas().style.cursor = feature ? 'pointer' : '';
+        popup.setLngLat(event.lngLat).setHTML('<h3>' + feature.properties.STATE_NAME + '</h3>' +
+        '<br>Percentage of Credit Card Debt Balance 90+ Days Delinquent: ' + (feature.properties['CC_DEL_2025']) + '%' + 
+        '<br>Credit Card Debt Balance per Capita: $' + (feature.properties['CC_TOTAL_2025']) +
+        '<br>Median Household Income: $' + (feature.properties['MED_INCOME_2025']) +
+        '<br>Poverty Rate: ' + (feature.properties['POVERTY_RATE_2025']) + '%').addTo(map);
         if (selectedState || hoveredState === feature) return;
         hoveredState = feature;
         updateDashboard();
-        popup.setLngLat(event.lngLat).setHTML(feature.properties.STATE_NAME).addTo(map);
         });
 
-        map.on('mouseleave', 'state-fill', function() {
+        map.on('mouseleave', 'always-popups', function() {
         map.getCanvas().style.cursor = '';
+        popup.remove();
         if (selectedState || !hoveredState) return;
         hoveredState = null;
         updateDashboard();
-        popup.remove();
+        
         });
 
         map.on('click', function(event) {
-        const hit = map.queryRenderedFeatures(event.point, {layers: ['state-fill']})[0];
+        const hit = map.queryRenderedFeatures(event.point, {layers: ['always-popups']})[0];
         selectedState = hit
             ? matchingStates.find(state => state.properties.STATEFP === hit.properties.STATEFP) || null
             : null;
@@ -184,7 +273,6 @@
         });
 
         document.addEventListener('click', function(event) {
-        // Search controls are another way to select; their clicks must not clear a pin.
         if (document.getElementById('state-filter').contains(event.target)) return;
         document.getElementById('state-options').hidden = true;
         document.getElementById('state-search').setAttribute('aria-expanded', 'false');
@@ -193,9 +281,9 @@
         hoveredState = null;
         updateDashboard();
         });
-        // END STEP 2
+       
         
-        // BEGIN STEP 3: SEARCH FILTER
+
         const search = document.getElementById('state-search');
         const options = document.getElementById('state-options');
         const searchStatus = document.getElementById('search-status');
@@ -265,11 +353,9 @@
         }
         });
         renderOptions();
-        // END STEP 3
+        
 
-        // BEGIN STEP 4: D3 LINKING
-        // The chart is created once. Every interaction supplies a new feature array.
-        const years = d3.range(2000, 2021);
+        const years = d3.range(2021, 2026);
         const margin = {top: 18, right: 20, bottom: 36, left: 62};
         const width = 440 - margin.left - margin.right;
         const height = 280 - margin.top - margin.bottom;
@@ -277,45 +363,140 @@
         .attr('viewBox', '0 0 440 280').attr('role', 'img');
         const chartTitle = svg.append('title');
         const chart = svg.append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
-        const x = d3.scaleLinear().domain([2000, 2020]).range([0, width]);
+        const x = d3.scaleLinear().domain([2021, 2025]).range([0, width]);
         const y = d3.scaleLinear().range([height, 0]);
         chart.append('g').attr('transform', 'translate(0,' + height + ')')
-        .call(d3.axisBottom(x).tickValues([2000, 2005, 2010, 2015, 2020]).tickFormat(d3.format('d')));
+        .call(d3.axisBottom(x).tickValues([2021, 2022, 2023, 2024, 2025]).tickFormat(d3.format('d')));
         const yAxis = chart.append('g');
-        const path = chart.append('path').attr('fill', 'none').attr('stroke', '#ffb547').attr('stroke-width', 3);
+        const path = chart.append('path').attr('fill', 'none').attr('stroke', '#a95045').attr('stroke-width', 3);
         const dots = chart.append('g');
-        const line = d3.line().x(d => x(d.year)).y(d => y(d.population));
+        const line = d3.line().x(d => x(d.year)).y(d => y(d.delinq));
+        
 
-        // This replaces the Starter's empty connection; no new map event is needed.
+        
         updateLinkedChart = function(features) {
         const label = areaLabel(features);
         document.getElementById('chart-note').textContent = features.length
-            ? label + ': annual Household Population, 2000–2020. Multiple states are summed; the y-axis starts at zero and rescales.'
+            ? label + ': annual credit card delinquency (90+ days past due) percentage, 2021–2025. The y-axis starts at zero and rescales.'
             : 'No matching states. Clear or change the search to draw a graph.';
         svg.style('display', features.length ? 'block' : 'none');
         if (!features.length) return;
 
-        // map() transforms each year into one chart point; sum() uses only the input states.
+
         const series = years.map(function(year) {
             return {
             year: year,
-            population: d3.sum(features, feature => +feature.properties['HHP' + year])
+            delinq: d3.mean(features, feature => +feature.properties['CC_DEL_' + year]),
             };
         });
-        chartTitle.text(label + ' Household Population, 2000–2020');
-        svg.attr('aria-label', label + ' Household Population trend from 2000 to 2020');
-        y.domain([0, d3.max(series, d => d.population) * 1.08]).nice();
-        yAxis.call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('~s')));
+        chartTitle.text(label + ' Percent of Credit Card Debt Balance 90+ Days Delinquent, 2021–2025');
+        svg.attr('aria-label', label + ' Percent of Credit Card Debt Balance 90+ Days Delinquent trend from 2021 to 2025');
+        y.domain([0, d3.max(series, d => d.delinq) * 1.08]).nice();
+        yAxis.call(d3.axisLeft(y).ticks(5).tickFormat(d => d + '%'));
         path.datum(series).attr('d', line);
         dots.selectAll('circle').data(series, d => d.year).join('circle')
-            .attr('r', 3).attr('fill', '#ffb547')
-            .attr('cx', d => x(d.year)).attr('cy', d => y(d.population))
+            .attr('r', 5).attr('fill', '#94465a')
+            .attr('cx', d => x(d.year)).attr('cy', d => y(d.delinq))
             .selectAll('title').data(d => [d]).join('title')
-            .text(d => d.year + ': ' + d3.format(',')(d.population));
+            .text(d => d.year + ': ' + d3.format(',')(d.delinq));
         };
-        // END STEP 4
+        
+        // 2nd chart for credit card debt levels vs poverty levels
+        const margin2 = {top: 18, right: 20, bottom: 36, left: 62};
+        const width2 = 440 - margin2.left - margin2.right;
+        const height2 = 280 - margin2.top - margin2.bottom;
+        const svg2 = d3.select('#poverty-chart').append('svg')
+        .attr('viewBox', '0 0 440 280').attr('role', 'img');
+        const scatterplotTitle = svg2.append('title');
+        const scatterplot = svg2.append('g').attr('transform', 'translate(' + margin2.left + ',' + margin2.top + ')');
+        const scatterplotx = d3.scaleLinear().domain(d3.extent(states, d => d.properties['POVERTY_RATE_2025'])).range([0, width2]);
+        const scatterploty = d3.scaleLinear().range([height2, 0]);
+        scatterplot.append('g').attr('transform', 'translate(0,' + height2 + ')')
+        .call(d3.axisBottom(scatterplotx).ticks(5).tickFormat(d => d + '%'));
+        const scatterplotyAxis = scatterplot.append('g');
+        const scatterplotdots = scatterplot.append('g');
+        
 
+        
+        updatescatterplot = function(features) {
+        const label = areaLabel(features);
+        document.getElementById('scatterplot-note').textContent = features.length
+            ? label + ': 2025 poverty rate (x-axis) vs credit card delinquency percentage (y-axis).'
+            : 'No matching states.';
+        svg2.style('display', features.length ? 'block' : 'none');
+        if (!features.length) return;
+
+
+        const series = features.map(function(feature) {
+            return {
+            state: feature.properties.STATE_NAME,
+            poverty: feature.properties.POVERTY_RATE_2025,
+            delinq: feature.properties.CC_DEL_2025
+            };
+        });
+        scatterplotTitle.text(label + ' Percentage of Credit Card Debt Balance 90+ Days Delinquent vs Poverty Rate, 2025');
+        svg2.attr('aria-label', label + ' Percentage of Credit Card Debt Balance 90+ Days Delinquent vs Poverty Rate in 2025');
+        scatterploty.domain([0, d3.max(series, d => d.delinq) * 1.08]).nice();
+        scatterplotyAxis.call(d3.axisLeft(scatterploty).ticks(5).tickFormat(d => d + '%'));
+        scatterplotdots.selectAll('circle').data(series, d => d.state).join('circle')
+            .attr('r', 3).attr('fill', '#94465a')
+            .attr('cx', d => scatterplotx(d.poverty)).attr('cy', d => scatterploty(d.delinq))
+            .selectAll('title').data(d => [d]).join('title')
+            .text(d => d.state + ' - ' + 
+            'Poverty Rate: ' + d.poverty + '%, Credit Card Delinquency Rate: ' + d3.format(',')(d.delinq) + '%');
+        };
+
+        // Third Chart for median household income vs credit card balance
+        const margin3 = {top: 18, right: 20, bottom: 36, left: 62};
+        const width3 = 440 - margin3.left - margin3.right;
+        const height3 = 280 - margin3.top - margin3.bottom;
+        const svg3 = d3.select('#income-chart').append('svg')
+        .attr('viewBox', '0 0 440 280').attr('role', 'img');
+        const incomeTitle = svg3.append('title');
+        const incomeChart = svg3.append('g').attr('transform', 'translate(' + margin3.left + ',' + margin3.top + ')');
+        const incomex = d3.scaleLinear().domain(d3.extent(states, d => d.properties['MED_INCOME_2025'])).range([0, width3]);
+        const incomey = d3.scaleLinear().range([height3, 0]);
+        incomeChart.append('g').attr('transform', 'translate(0,' + height3 + ')')
+        .call(d3.axisBottom(incomex).ticks(5));
+        const incomeyAxis = incomeChart.append('g');
+        const incomedots = incomeChart.append('g');
+        
+
+        
+        updateMedianIncomeChart = function(features) {
+        const label = areaLabel(features);
+        document.getElementById('income-note').textContent = features.length
+            ? label + ': median household income (x-axis) vs credit card balance per capita (y-axis).'
+            : 'No matching states.';
+        svg3.style('display', features.length ? 'block' : 'none');
+        if (!features.length) return;
+
+
+        const series = features.map(function(feature) {
+            return {
+            state: feature.properties.STATE_NAME,
+            income: feature.properties.MED_INCOME_2025,
+            debt: feature.properties.CC_TOTAL_2025
+            };
+        });
+        incomeTitle.text(label + ' Credit Card Balance per Capita vs Median Household Income, 2025');
+        svg3.attr('aria-label', label + ' Credit Card Balance per Capita vs Median Household Income in 2025');
+        incomey.domain([0, d3.max(series, d => d.debt) * 1.08]).nice();
+        incomeyAxis.call(d3.axisLeft(incomey).ticks(5).tickFormat(d3.format('~s')));
+        incomedots.selectAll('circle').data(series, d => d.state).join('circle')
+            .attr('r', 3).attr('fill', 'teal')
+            .attr('cx', d => incomex(d.income)).attr('cy', d => incomey(d.debt))
+            .selectAll('title').data(d => [d]).join('title')
+            .text(d => d.state + ' - ' + 
+            'Credit Card Balance per Capita: $' + d.debt + ', Median Household Income: $' + d3.format(',')(d.income));
+        };
+
+
+
+        updatescatterplot(states);
+        updateMedianIncomeChart(states);
         updateDashboard();
+
         document.getElementById('status').textContent = states.length + ' states loaded.';
       } catch (error) {
         document.getElementById('status').textContent = 'Unable to load dashboard: ' + error.message;
